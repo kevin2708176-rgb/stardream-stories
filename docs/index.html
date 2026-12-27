@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="星梦晚安" />
+  <meta name="theme-color" content="#0b1026" />
+  <title>🌙 星梦晚安 · 儿童睡前故事</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(160deg, #0b1026 0%, #121836 55%, #191d42 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: env(safe-area-inset-top, 12px) 14px env(safe-area-inset-bottom, 24px);
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; border-radius: 18px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #312e81, #4f46e5); font-size: 20px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; color: #fef3c7; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: #94a3b8; }
+    .btn {
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06);
+      color: #e2e8f0; border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: 0.15s;
+    }
+    .btn:hover { background: rgba(255,255,255,0.12); }
+    .btn-amber {
+      background: linear-gradient(90deg, #fcd34d, #f59e0b); color: #0f172a; border: none; font-weight: 700;
+    }
+    .btn-active { border-color: #fbbf24 !important; background: rgba(251,191,36,0.2) !important; color: #fef3c7 !important; }
+    .card {
+      background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px; padding: 14px; margin-bottom: 12px;
+    }
+    .card-title { font-size: 13px; font-weight: 700; color: #fde68a; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+    .grid-main { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 820px) { .grid-main { grid-template-columns: 5fr 7fr; align-items: start; } }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    input, select {
+      width: 100%; padding: 9px 12px; border-radius: 12px; font-size: 13px;
+      background: rgba(15,23,42,0.78); color: #f8fafc; border: 1px solid rgba(255,255,255,0.15);
+      outline: none;
+    }
+    input:focus, select:focus { border-color: #fbbf24; }
+    input[type="range"] { padding: 0; accent-color: #fbbf24; background: transparent; border: none; }
+    .story-item {
+      width: 100%; text-align: left; display: flex; align-items: center; gap: 12px;
+      padding: 11px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04); color: #f8fafc; cursor: pointer; margin-bottom: 8px;
+    }
+    .story-icon {
+      width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0;
+    }
+    .reader {
+      max-height: 180px; overflow-y: auto; background: rgba(2,6,23,0.52);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 10px; margin: 12px 0;
+    }
+    .para { padding: 7px 10px; border-radius: 10px; font-size: 14px; line-height: 1.65; color: #94a3b8; cursor: pointer; margin: 0 0 4px; }
+    .para.active { background: rgba(251,191,36,0.16); color: #fef3c7; border-left: 3px solid #fbbf24; font-weight: 600; }
+    .voices-scroll { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 165px; overflow-y: auto; margin-bottom: 10px; }
+    .voice-btn {
+      text-align: left; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04); color: #e2e8f0; cursor: pointer;
+    }
+    .voice-btn .vname { font-size: 12px; font-weight: 700; }
+    .voice-btn .vdesc { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .muted { font-size: 12px; color: #94a3b8; }
+    .notice {
+      background: rgba(245,158,11,0.15); border: 1px solid rgba(251,191,36,0.4);
+      color: #fde68a; border-radius: 12px; padding: 9px 12px; font-size: 12px; line-height: 1.5; margin-top: 10px;
+    }
+    .hidden { display: none !important; }
+    .label { display: block; font-size: 12px; color: #cbd5e1; margin: 8px 0 5px; }
+    .status-green { color: #34d399; font-size: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🌙</div>
+        <div>
+          <h1>星梦晚安 · 儿童睡前故事</h1>
+          <p id="headerStatus">独立运行不依赖电脑 · 支持 iPad 添加到主屏幕</p>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" onclick="toggleSettings()">🔑 语音与 Gemini 设置</button>
+      </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div id="settingsPanel" class="card hidden">
+      <div class="card-title">
+        <span>🔑 语音引擎与 Gemini API Key 设置</span>
+        <button class="btn" onclick="toggleSettings()">收起</button>
+      </div>
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <button id="prov-system" class="btn btn-active" style="text-align:left;padding:10px" onclick="setProvider('system')">
+          <div>📱 本机增强离线语音（默认 · 0费用）</div>
+          <div class="muted" style="margin-top:3px">iPad 设置下载苹果增强中文/Siri语音后很自然</div>
+        </button>
+        <button id="prov-gemini" class="btn" style="text-align:left;padding:10px" onclick="setProvider('gemini')">
+          <div>✨ Gemini 原生真人语音（整篇缓存）</div>
+          <div class="muted" style="margin-top:3px">整篇只耗1次额度，免费层约10次/天</div>
+        </button>
+      </div>
+
+      <label class="label">Gemini API Key（用于免费层创作睡前故事，仅保存在本机浏览器）</label>
+      <div class="row">
+        <input id="apiKeyInput" type="password" placeholder="粘贴您的 Gemini API Key (AIzaSy...)" style="flex:1;min-width:200px" />
+        <button class="btn btn-amber" id="btnSaveKey" onclick="saveAndVerifyKey()">保存并验证</button>
+        <button class="btn" onclick="clearKey()">清除</button>
+      </div>
+      <div id="keyMsg" class="muted" style="margin-top:8px">
+        填入后自动匹配最新免费层文本模型（如 gemini-3.5-flash-lite），在 iPad 上直接连接 Google，无需电脑开机。
+      </div>
+    </div>
+
+    <!-- Main Split Layout -->
+    <div class="grid-main">
+      <!-- Left Column -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>适龄模式（全年龄段）</span>
+            <span id="ageHint" style="color:#fbbf24;font-weight:600">温柔启蒙 · 约 5 分钟</span>
+          </div>
+          <div class="grid-4" id="ageBar"></div>
+        </div>
+
+        <div class="card" style="padding:6px">
+          <div class="grid-3">
+            <button id="tab-fairy" class="btn btn-active" onclick="setCategory('fairy')">🧚 经典童话</button>
+            <button id="tab-bio" class="btn" onclick="setCategory('bio')">🌟 名人传记</button>
+            <button id="tab-ai" class="btn" onclick="setCategory('ai')">✨ Gemini 创作</button>
+          </div>
+        </div>
+
+        <div id="storyList"></div>
+
+        <div id="aiPanel" class="card hidden">
+          <div class="card-title">
+            <span>✨ Gemini 专属睡前故事工坊</span>
+            <span id="modelTag" class="muted">gemini-3.5-flash-lite</span>
+          </div>
+          <label class="label">宝宝昵称</label>
+          <input id="childName" value="乐乐" placeholder="例如：朵朵" />
+          <label class="label">故事主角</label>
+          <select id="heroSelect">
+            <option value="会发光的小蓝鲸">会发光的小蓝鲸</option>
+            <option value="戴宇航帽的小橘猫">戴宇航帽的小橘猫</option>
+            <option value="爱收集星光的小恐龙">爱收集星光的小恐龙</option>
+            <option value="住在云朵里的机械小熊">住在云朵里的机械小熊</option>
+          </select>
+          <label class="label">今晚主题</label>
+          <select id="themeSelect">
+            <option value="不怕黑夜，安心入睡">不怕黑夜，安心入睡</option>
+            <option value="学会勇敢与好奇">学会勇敢与好奇</option>
+            <option value="友谊与分享">友谊与分享</option>
+            <option value="宇宙与星辰的秘密">宇宙与星辰的秘密</option>
+          </select>
+          <label class="label">特别愿望（选填）</label>
+          <input id="wishInput" value="在月亮上找到一颗会唱摇篮曲的星星" />
+          <button id="btnGen" class="btn btn-amber" style="width:100%;margin-top:12px;padding:11px" onclick="generateAIStory()">
+            ✨ 用 Gemini 即刻创作并朗读
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div>
+        <div class="card" style="background: linear-gradient(145deg, rgba(30,41,82,0.85), rgba(15,23,42,0.92));">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div id="coverBox" class="story-icon" style="width:60px;height:60px;font-size:30px;background:#5b46e8">🦢</div>
+            <div style="flex:1;min-width:0">
+              <div id="storyTitle" style="font-size:18px;font-weight:800">丑小鸭与星光湖</div>
+              <div id="storySub" class="muted" style="margin-top:2px">安徒生童话 · 睡前温暖改编</div>
+              <div id="playStatus" class="status-green" style="margin-top:4px">准备就绪 · 点击开始讲故事</div>
+            </div>
+          </div>
+
+          <div id="playerNotice" class="notice hidden"></div>
+          <div id="reader" class="reader"></div>
+
+          <div class="row" style="justify-content:space-between">
+            <button class="btn" onclick="prevPara()">⏮ 上一段</button>
+            <button id="btnPlay" class="btn btn-amber" style="flex:1;padding:12px;font-size:15px" onclick="togglePlay()">▶ 开始讲故事</button>
+            <button class="btn" onclick="nextPara()">下一段 ⏭</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🎙️ 讲故事人音色（12 种）</span>
+            <span id="voiceModeLabel" class="muted">本机增强离线语音</span>
+          </div>
+          <div id="voiceGrid" class="voices-scroll"></div>
+          <div class="grid-2">
+            <div>
+              <div class="row" style="justify-content:space-between">
+                <span class="muted">音调 (Pitch)</span>
+                <span id="pitchLabel" style="font-size:12px;color:#fbbf24">1.00x</span>
+              </div>
+              <input id="pitchRange" type="range" min="0.75" max="1.25" step="0.05" value="1.00" oninput="updateProsody()" />
+            </div>
+            <div>
+              <div class="row" style="justify-content:space-between">
+                <span class="muted">语速 (Speed)</span>
+                <span id="rateLabel" style="font-size:12px;color:#fbbf24">0.90x</span>
+              </div>
+              <input id="rateRange" type="range" min="0.70" max="1.30" step="0.05" value="0.90" oninput="updateProsody()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🎵 哄睡背景音乐 & ⏱️ 定时淡出关闭</span>
+            <span id="timerLabel" style="color:#fbbf24">不定时</span>
+          </div>
+          <div class="row" id="bgmBar" style="margin-bottom:10px"></div>
+          <div class="row" style="justify-content:space-between;margin-bottom:4px">
+            <span class="muted">背景音乐音量</span>
+            <span id="bgmVolLabel" style="font-size:12px;color:#818cf8">30%</span>
+          </div>
+          <input id="bgmVolRange" type="range" min="0" max="100" step="5" value="30" oninput="updateBgmVol()" style="margin-bottom:12px" />
+
+          <div class="row" id="timerBar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AGE_GROUPS = [
+      { id: '0-3', label: '0–3岁', hint: '极简哄睡 · 约 3 分钟' },
+      { id: '3-6', label: '3–6岁', hint: '温柔启蒙 · 约 5 分钟' },
+      { id: '6-10', label: '6–10岁', hint: '奇幻探索 · 约 8 分钟' },
+      { id: '10+', label: '10+岁', hint: '深度陪伴 · 约 12 分钟' }
+    ];
+
+    const VOICES = [
+      { id: 'mom', emoji: '👩', name: '温柔妈妈', desc: '温暖哄睡', hints: ['Tingting','Lili','Siri','Xiaoxiao'], gemini: 'Sulafat', pitch: 1.02, rate: 0.90 },
+      { id: 'gentle', emoji: '🌙', name: '轻声哄睡', desc: '舒缓慢速', hints: ['Lili','Tingting','Siri'], gemini: 'Vindemiatrix', pitch: 0.98, rate: 0.85 },
+      { id: 'soft', emoji: '☁️', name: '软绵绵姐姐', desc: '柔和绘本', hints: ['Meijia','Tingting','Xiaoyi'], gemini: 'Achernar', pitch: 1.06, rate: 0.90 },
+      { id: 'sister', emoji: '🌸', name: '甜美小姐姐', desc: '清甜亲切', hints: ['Meijia','Lili'], gemini: 'Leda', pitch: 1.10, rate: 0.94 },
+      { id: 'breezy', emoji: '🍃', name: '知性阿姨', desc: '清晰从容', hints: ['Sinji','Tingting'], gemini: 'Aoede', pitch: 0.96, rate: 0.92 },
+      { id: 'dad', emoji: '👨', name: '沉稳爸爸', desc: '低沉安心', hints: ['Yu-shu','Yunxi','Male'], gemini: 'Charon', pitch: 0.84, rate: 0.88 },
+      { id: 'breathy', emoji: '✨', name: '晚安低语', desc: '轻柔气声', hints: ['Tingting','Siri'], gemini: 'Enceladus', pitch: 0.94, rate: 0.84 },
+      { id: 'brother', emoji: '🧸', name: '暖心大哥哥', desc: '故事大王', hints: ['Yu-shu','Yunxi'], gemini: 'Achird', pitch: 0.92, rate: 0.94 },
+      { id: 'grandma', emoji: '👵', name: '慈爱奶奶', desc: '温和慈祥', hints: ['Sinji','Tingting'], gemini: 'Gacrux', pitch: 0.90, rate: 0.84 },
+      { id: 'grandpa', emoji: '👴', name: '故事老爷爷', desc: '醇厚磁性', hints: ['Yu-shu','Male'], gemini: 'Algenib', pitch: 0.78, rate: 0.84 },
+      { id: 'fairy', emoji: '🧚', name: '童话小精灵', desc: '明亮灵动', hints: ['Meijia','Tingting'], gemini: 'Zephyr', pitch: 1.16, rate: 0.96 },
+      { id: 'playful', emoji: '🦊', name: '活泼小伙伴', desc: '俏皮伴读', hints: ['Meijia','Lili'], gemini: 'Puck', pitch: 1.12, rate: 0.98 }
+    ];
+
+    const BGMS = [
+      { id: 'musicbox', label: '🎼 八音盒' },
+      { id: 'rain', label: '🌧️ 夏夜雨' },
+      { id: 'ocean', label: '🌊 海浪声' },
+      { id: 'forest', label: '🌲 夜风林' },
+      { id: 'none', label: '🔇 静音' }
+    ];
+
+    const TIMERS = [
+      { min: 0, label: '不定时' },
+      { min: 10, label: '10分钟' },
+      { min: 15, label: '15分钟' },
+      { min: 30, label: '30分钟' },
+      { min: -1, label: '播完本集' }
+    ];
+
+    const STORIES = [
+      {
+        id: 'ugly-duckling', cat: 'fairy', title: '丑小鸭与星光湖', sub: '安徒生童话 · 睡前温暖改编', emoji: '🦢', color: '#5b46e8',
+        byAge: {
+          '0-3': ['天黑啦，月亮公公升起来了，湖面上闪着银色的小星星。','毛茸茸的小鸭子打了个大哈欠，轻轻抖了抖灰色的羽毛。','风儿轻轻吹，芦苇沙沙响，像是在唱柔和的摇篮曲。','天鹅妈妈游过来，用软软的翅膀轻轻抱住它说：晚安，宝贝。','小鸭子闭上眼睛，在星光湖上甜甜地睡着啦。'],
+          '3-6': ['在安静的芦苇湖边，住着一只毛色灰扑扑的小鸭子，大家都觉得它长得和别人不太一样。','每当夜幕降临，小鸭子最喜欢独自浮在湖面上，数着倒映在水里的金色星星。','萤火虫提着小小的灯笼飞过来，温柔地说：别难过，每一颗种子都有自己的花期。','春天来临，它在清澈的湖面看见了一只洁白优雅的小天鹅，原来自己一直都很特别。','星光洒在羽毛上，小天鹅轻轻把头埋进翅膀里，安心地进入了甜蜜的梦乡。'],
+          '6-10': ['夏末的芦苇荡里，一只灰褐色雏鸟破壳而出，因为与众不同，它常常独自望向远方的地平线。','它穿过秋天的金黄树林，在寒冷冬夜的稻草堆里学会了倾听自己内心的声音。','当春夜的月光照亮解冻的星光湖，它跃入水中，惊讶地发现倒影里是一只雪白优雅的天鹅。','原来成长从来不是为了变成别人，而是慢慢发现自己本就拥有的光芒。','夜风轻拂湖面，它向满天繁星道了声晚安，在宁静的水波中缓缓入眠。'],
+          '10+': ['在丹麦宁静的乡间湖畔，一只与周围格格不入的灰羽雏鸟，曾以为孤独是必须背负的秘密。','它在漫长的迁徙季节里经历风霜，却始终没有熄灭对广阔天空与自由飞翔的向往。','直到春夜星河倒映在解冻的湖面，它才在澄澈水波中认出蜕变后的自己——一只优雅的白天鹅。','此刻湖面风平浪静，星辰低垂，它收拢羽翼，带着内心的笃定与安宁，沉入深沉睡眠。']
+        }
+      },
+      {
+        id: 'little-prince', cat: 'fairy', title: '小王子与B612玫瑰', sub: '圣埃克苏佩里 · 星空陪伴篇', emoji: '🌹', color: '#9d174d',
+        byAge: {
+          '0-3': ['天上有一颗小小的星球，上面住着小王子和一朵红彤彤的小玫瑰。','小王子给玫瑰浇了一点点温水，盖上透明的玻璃罩，不怕晚风吹。','星星眨呀眨，像是给小星球点亮了好多好多小夜灯。','小王子拉起云朵小被子，也闭上眼睛，呼呼大睡起来。'],
+          '3-6': ['在遥远的 B612 号小星球上，小王子每天晚上都会细心地照顾他心爱的小玫瑰。','太阳落下时，天边变成柔和的紫红色，小王子为玫瑰盖上亮晶晶的玻璃罩。','小狐狸在星空下告诉他：用心去陪伴，就会让一朵普通的花变得独一无二。','小王子看着满天闪烁的星星，轻声说：每一颗星星都在替我说晚安。','你也闭上眼睛吧，和 B612 星球一起，漂浮在温柔的夜空里。'],
+          '6-10': ['B612 号小行星只有一栋房子那么大，只要挪动小椅子，小王子就能看上好几次温柔的日落。','他在旅行中遇见了聪明的小狐狸，明白了你为玫瑰花费的时间，才让她变得如此重要。','夜深了，沙漠里的星光安静得像银色的海洋，放松呼吸，安心入睡吧。'],
+          '10+': ['浩瀚宇宙的角落里，B612 号小行星安静旋转，小王子守在玫瑰身旁看着地平线沉入星海。','真正重要的东西，用眼睛是看不见的，只有用心才能感受。','放下白天的喧嚣与思绪，在浩瀚而安宁的星光里，缓缓沉入梦境。']
+        }
+      },
+      {
+        id: 'taste-of-moon', cat: 'fairy', title: '月亮的味道', sub: '温馨合作绘本 · 轻声哄睡版', emoji: '🌙', color: '#0f766e',
+        byAge: {
+          '0-3': ['圆圆的月亮挂在天上，小海龟好想知道，月亮是什么味道的呢？','小海龟爬上山坡，大象、长颈鹿和小老鼠一个叠着一个。','小老鼠轻轻一跳，摸到月亮软软的边角，甜甜的像热牛奶一样香。','小动物们挤在一起，暖呼呼地睡着了。'],
+          '3-6': ['安静的夜晚，森林里的小动物们仰起头，好奇地猜着：月亮到底是甜的，还是咸的呢？','小海龟、大象、长颈鹿和小老鼠一个叠着一个，搭起一座通往星空的温柔小梯子。','小老鼠轻轻掰下一小片亮晶晶的月亮，分给每个好朋友。','月亮尝起来像蜂蜜、像晚风、像妈妈的拥抱，大家靠在一起进入了甜甜的梦乡。'],
+          '6-10': ['满月之夜，动物们决定一起解开谜题：月亮究竟是什么味道？','从海龟到大象，再到最轻巧的小老鼠，彼此信任的搭档让不可能变成了可能。','原来最甜的味道不只来自月亮，更来自并肩合作时的温暖。夜深了，山谷归于宁静。'],
+          '10+': ['静谧的满月之夜，一群性格各异的小动物用彼此的肩膀搭起通往天空的阶梯。','分享完那一口清甜的月色，喧闹的山谷归于寂静，柔和的晚风伴着大家安然入睡。']
+        }
+      },
+      {
+        id: 'einstein', cat: 'bio', title: '爱因斯坦的神奇指南针', sub: '科学家传记 · 好奇心点亮宇宙', emoji: '🧭', color: '#0369a1',
+        byAge: {
+          '0-3': ['很久以前有个卷头发的小男孩，爸爸送给他一个圆圆的小指南针。','里面的小指针总是乖乖指向北方，像神奇的小魔法。','晚上他听着爸爸拉小提琴，在星星陪伴下甜甜睡着了。'],
+          '3-6': ['五岁那年，小爱因斯坦躺在床上，爸爸递给他一个闪亮的袖珍指南针。','不管怎么转动盒子，细细的小指针总是稳稳指向北方，在他心里埋下了好奇的种子。','长大后他常常一边拉舒缓的小提琴，一边想象骑在光线上去宇宙旅行。','今晚你也闭上眼睛，乘着星光去梦里探索吧。'],
+          '6-10': ['五岁那年的袖珍指南针，让爱因斯坦第一次意识到自然界背后隐藏着优雅的规律。','少年时代他喜欢在安静夜晚拉奏莫扎特的小提琴曲，用音乐让思绪变得清澈自由。','所有伟大的发现，都始于安静夜晚里的奇思妙想，现在让大脑好好休息吧。'],
+          '10+': ['1884年的静谧夜晚，五岁的爱因斯坦第一次见到父亲递来的指南针，被无形而精准的物理法则深深震撼。','这份童年的敬畏与好奇伴随了他一生。夜深了，愿你在梦境中也拥有星辰般开阔的思绪。']
+        }
+      },
+      {
+        id: 'curie', cat: 'bio', title: '居里夫人的发光实验室', sub: '科学家传记 · 像萤火虫一样的微光', emoji: '🧪', color: '#047857',
+        byAge: {
+          '0-3': ['有个爱看书的小女孩叫玛丽，长大后在安静小屋里做了好多有趣实验。','有一天晚上，玻璃瓶里亮起了蓝绿色的小微光，像萤火虫一样漂亮。','夜深啦，小微光慢慢变暗，晚安，勇敢的小宝贝。'],
+          '3-6': ['小玛丽从小就喜欢观察亮晶晶的玻璃器皿，觉得它们像童话里的魔法瓶。','长大后她日复一日地寻找藏在矿石里的神秘元素，从不放弃。','终于在一个安静夜晚，黑暗中的玻璃瓶散发出淡蓝色的柔和微光，像夏夜的萤火虫。','带着这份温柔的勇气，闭上眼睛安心睡吧。'],
+          '6-10': ['在巴黎简陋的木棚实验室里，居里夫人坚持从成吨矿渣中提炼未知元素。','一个夜晚她推开门，惊喜地看见器皿散发着幽蓝微光。坚持就像黑夜里的星光，终会照亮前路。'],
+          '10+': ['十九世纪末的巴黎，玛丽·居里以非凡的毅力历时近四年分离出全新元素镭。','她曾回忆最沉醉的时刻，便是在夜色中看见黑暗里悬浮着如星尘般的淡蓝柔光。晚安。']
+        }
+      },
+      {
+        id: 'mozart', cat: 'bio', title: '莫扎特的星夜摇篮曲', sub: '音乐家传记 · 听见风里的音符', emoji: '🎻', color: '#b45309',
+        byAge: {
+          '0-3': ['小莫扎特三岁就最爱听好听的钢琴啦，叮咚叮咚像会唱歌的小精灵。','夜晚他弹出一首轻轻柔柔的小夜曲，音符像羽毛落在枕头上，宝贝睡着啦。'],
+          '3-6': ['三岁的小莫扎特踮起脚尖按下钢琴键，在他的耳朵里，雨滴、小鸟和晚风全都是跳动的音符。','后来他写下了《小星星变奏曲》和《摇篮曲》，陪伴无数孩子安然入睡。','听，温柔的旋律正在空气中轻轻飘荡，晚安，好梦。'],
+          '6-10': ['莫扎特从小对声音有着神奇的敏锐度，总能在窗外星夜里捕捉到清澈明亮的旋律。','当八音盒般的音符缓缓响起，一天的忙碌也随之轻轻放下，祝你拥有充满乐声的美梦。'],
+          '10+': ['萨尔茨堡的夜晚格外静谧，莫扎特留下的六百多部作品跨越两百多年依然温暖人心。','此刻伴着柔和夜曲，让呼吸慢下来，安然进入梦乡。']
+        }
+      }
+    ];
+
+    const state = {
+      provider: localStorage.getItem('sd_provider') || 'system',
+      apiKey: localStorage.getItem('sd_gemini_key') || '',
+      textModel: localStorage.getItem('sd_text_model') || 'gemini-3.5-flash-lite',
+      ttsModel: localStorage.getItem('sd_tts_model') || 'gemini-3.8-flash-lite-tts',
+      age: '3-6',
+      cat: 'fairy',
+      story: STORIES[0],
+      paraIdx: 0,
+      voiceId: 'mom',
+      pitch: 1.02,
+      rate: 0.90,
+      bgm: 'musicbox',
+      bgmVol: 0.30,
+      isPlaying: false,
+      timerMin: 0,
+      timerSec: 0,
+      timerHandle: null,
+      token: 0
+    };
+
+    const ttsCache = new Map();
+    const rateLimited = new Set();
+    let voiceAudio = null;
+    let audioCtx = null, bgmGain = null, bgmNodes = [], boxTimer = null;
+
+    function getParas() {
+      return state.story.custom || state.story.byAge[state.age] || state.story.byAge['3-6'];
+    }
+    function getVoice() {
+      return VOICES.find(v => v.id === state.voiceId) || VOICES[0];
+    }
+
+    function toggleSettings() {
+      document.getElementById('settingsPanel').classList.toggle('hidden');
+    }
+
+    function setProvider(p) {
+      state.provider = p;
+      localStorage.setItem('sd_provider', p);
+      document.getElementById('prov-system').classList.toggle('btn-active', p === 'system');
+      document.getElementById('prov-gemini').classList.toggle('btn-active', p === 'gemini');
+      document.getElementById('voiceModeLabel').textContent = p === 'gemini' ? 'Gemini 真人语音(缓存)' : '本机增强离线语音';
+      if (state.isPlaying) playCurrent();
+    }
+
+    async function saveAndVerifyKey() {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      const msg = document.getElementById('keyMsg');
+      if (!key) { msg.textContent = '请先输入 Gemini API Key'; return; }
+      const btn = document.getElementById('btnSaveKey');
+      btn.disabled = true; btn.textContent = '验证中...';
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}&pageSize=100`);
+        if (!res.ok) throw new Error((await res.json().catch(()=>({})))?.error?.message || `HTTP ${res.status}`);
+        const data = await res.json();
+        const models = (data.models || []).filter(m => (m.supportedGenerationMethods||[]).includes('generateContent')).map(m => m.name.replace(/^models\//,''));
+        const textPref = ['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.1-flash-lite-preview','gemini-2.5-flash'];
+        const ttsPref = ['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'];
+        state.textModel = textPref.find(id => models.includes(id)) || models.find(id => /gemini-.*flash/i.test(id) && !/tts|image|audio/i.test(id)) || 'gemini-3.5-flash-lite';
+        state.ttsModel = ttsPref.find(id => models.includes(id)) || models.find(id => /tts/i.test(id)) || 'gemini-3.8-flash-lite-tts';
+        state.apiKey = key;
+        localStorage.setItem('sd_gemini_key', key);
+        localStorage.setItem('sd_text_model', state.textModel);
+        localStorage.setItem('sd_tts_model', state.ttsModel);
+        document.getElementById('modelTag').textContent = state.textModel;
+        msg.innerHTML = `<span style="color:#34d399">✅ 验证成功！故事模型：${state.textModel}</span>`;
+      } catch (e) {
+        msg.innerHTML = `<span style="color:#f87171">❌ 验证失败：${e.message}</span>`;
+      } finally {
+        btn.disabled = false; btn.textContent = '保存并验证';
+      }
+    }
+
+    function clearKey() {
+      state.apiKey = '';
+      localStorage.removeItem('sd_gemini_key');
+      document.getElementById('apiKeyInput').value = '';
+      document.getElementById('keyMsg').textContent = '已清除 API Key。';
+    }
+
+    // ---- Web Audio BGM ----
+    function stopBgm() {
+      if (boxTimer) { clearInterval(boxTimer); boxTimer = null; }
+      bgmNodes.forEach(n => { try { n.stop && n.stop(); n.disconnect && n.disconnect(); } catch {} });
+      bgmNodes = [];
+    }
+    function startBgm() {
+      stopBgm();
+      if (state.bgm === 'none') return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        bgmGain = audioCtx.createGain();
+        bgmGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      bgmGain.gain.setValueAtTime(state.bgmVol * 0.4, audioCtx.currentTime);
+      if (state.bgm === 'musicbox') {
+        const notes = [523.25,659.25,783.99,659.25,587.33,659.25,880,783.99];
+        let step = 0;
+        const tick = () => {
+          if (!audioCtx || audioCtx.state !== 'running') return;
+          const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(notes[step++ % notes.length], now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.exponentialRampToValueAtTime(0.24, now + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 2.1);
+          o.connect(g); g.connect(bgmGain); o.start(now); o.stop(now + 2.2);
+        };
+        tick(); boxTimer = setInterval(tick, 1400);
+      } else {
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 3, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < ch.length; i++) { last = (last + 0.04 * (Math.random()*2-1)) / 1.04; ch[i] = last * 3.1; }
+        const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+        const flt = audioCtx.createBiquadFilter(), lg = audioCtx.createGain();
+        if (state.bgm === 'rain') { flt.type='bandpass'; flt.frequency.value=900; lg.gain.value=0.48; }
+        else if (state.bgm === 'ocean') { flt.type='lowpass'; flt.frequency.value=380; lg.gain.value=0.42; }
+        else { flt.type='lowpass'; flt.frequency.value=500; lg.gain.value=0.3; }
+        src.connect(flt); flt.connect(lg); lg.connect(bgmGain); src.start();
+        bgmNodes.push(src, flt, lg);
+      }
+    }
+    function updateBgmVol() {
+      const v = parseInt(document.getElementById('bgmVolRange').value, 10);
+      state.bgmVol = v / 100;
+      document.getElementById('bgmVolLabel').textContent = v + '%';
+      if (bgmGain && audioCtx) bgmGain.gain.setTargetAtTime(state.bgmVol * 0.4, audioCtx.currentTime, 0.08);
+    }
+
+    // ---- Narration ----
+    function stopVoice() {
+      state.token++;
+      if (voiceAudio) { try { voiceAudio.pause(); voiceAudio.src = ''; } catch {} voiceAudio = null; }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function pcmToWavUrl(b64, rate = 24000) {
+      const bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const buf = new ArrayBuffer(44 + bytes.length), v = new DataView(buf);
+      const ws = (o, s) => { for (let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+      ws(0,'RIFF'); v.setUint32(4, 36+bytes.length, true); ws(8,'WAVE'); ws(12,'fmt ');
+      v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+      v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+      ws(36,'data'); v.setUint32(40,bytes.length,true); new Uint8Array(buf,44).set(bytes);
+      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    }
+
+    async function fetchGeminiWav(fullText) {
+      const v = getVoice();
+      const key = `${v.gemini}|${fullText}`;
+      if (ttsCache.has(key)) return ttsCache.get(key);
+      const list = Array.from(new Set([state.ttsModel,'gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'])).filter(m => !rateLimited.has(m));
+      let lastErr;
+      for (const m of (list.length ? list : [state.ttsModel])) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: fullText }] }],
+            generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: v.gemini } } } }
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const part = (data?.candidates?.[0]?.content?.parts || []).find(p => p.inlineData?.data);
+          if (!part) throw new Error('未返回音频');
+          const sr = parseInt((part.inlineData.mimeType || '').match(/rate=(\d+)/)?.[1] || '24000', 10);
+          const url = pcmToWavUrl(part.inlineData.data, sr);
+          ttsCache.set(key, url);
+          return url;
+        }
+        const errMsg = (await res.json().catch(()=>({})))?.error?.message || `HTTP ${res.status}`;
+        lastErr = new Error(errMsg);
+        if (res.status === 429 || /quota|rate/i.test(errMsg)) { rateLimited.add(m); continue; }
+        if (res.status === 404 || res.status === 400) continue;
+        throw lastErr;
+      }
+      throw lastErr || new Error('Gemini TTS 额度已用完');
+    }
+
+    async function playCurrent() {
+      stopVoice();
+      const myToken = state.token;
+      const paras = getParas();
+      const notice = document.getElementById('playerNotice');
+      notice.classList.add('hidden');
+      renderReader();
+
+      if ('mediaSession' in navigator) {
+        try { navigator.mediaSession.metadata = new MediaMetadata({ title: state.story.title, artist: getVoice().name, album: '星梦晚安' }); } catch {}
+      }
+
+      if (state.provider === 'gemini' && state.apiKey) {
+        document.getElementById('playStatus').textContent = 'Gemini 正在整篇合成真人语音（仅耗1次额度）...';
+        try {
+          const url = await fetchGeminiWav(paras.join('\n'));
+          if (myToken !== state.token || !state.isPlaying) return;
+          const a = new Audio(url);
+          a.playbackRate = state.rate; a.preservesPitch = true;
+          voiceAudio = a;
+          const lens = paras.map(p => Math.max(1, p.length)), total = lens.reduce((x,y)=>x+y,0);
+          let acc = 0; const bounds = lens.map(l => { const s=acc/total; acc+=l; return {s, e:acc/total}; });
+          a.onloadedmetadata = () => { if (state.paraIdx > 0 && isFinite(a.duration)) a.currentTime = bounds[state.paraIdx].s * a.duration; };
+          a.ontimeupdate = () => {
+            if (!a.duration || !isFinite(a.duration)) return;
+            const r = a.currentTime / a.duration;
+            const i = bounds.findIndex(b => r >= b.s && r <= b.e);
+            if (i !== -1 && i !== state.paraIdx) { state.paraIdx = i; renderReader(); }
+          };
+          a.onended = () => { if (myToken !== state.token) return; state.paraIdx = 0; stopAll('故事讲完啦 · 晚安 🌙'); renderReader(); };
+          document.getElementById('playStatus').textContent = `正在轻声朗读（${getVoice().name} · Gemini）`;
+          await a.play();
+          return;
+        } catch (e) {
+          notice.textContent = `Gemini 语音暂不可用（${e.message}），已自动切换本机增强离线语音。`;
+          notice.classList.remove('hidden');
+        }
+      }
+
+      // Native iPad/iPhone/Browser Speech
+      const speakLine = () => {
+        if (myToken !== state.token || !state.isPlaying) return;
+        if (state.paraIdx >= paras.length) { state.paraIdx = 0; stopAll('故事讲完啦 · 晚安 🌙'); renderReader(); return; }
+        renderReader();
+        const u = new SpeechSynthesisUtterance(paras[state.paraIdx]);
+        const list = (window.speechSynthesis.getVoices() || []).filter(v => (v.lang||'').toLowerCase().startsWith('zh'));
+        const vObj = getVoice();
+        const picked = list.find(v => /Enhanced|Premium|Siri|Natural/i.test(v.name) && vObj.hints.some(h => v.name.includes(h)))
+          || list.find(v => /Enhanced|Premium|Siri|Natural/i.test(v.name))
+          || list.find(v => vObj.hints.some(h => v.name.includes(h)))
+          || list[0];
+        if (picked) u.voice = picked;
+        u.lang = 'zh-CN'; u.pitch = state.pitch; u.rate = state.rate;
+        document.getElementById('playStatus').textContent = `正在朗读（${vObj.name} · ${picked ? picked.name.replace(/Microsoft |Chinese.*$/gi,'').trim() : '本机语音'}）`;
+        u.onend = () => { if (myToken !== state.token || !state.isPlaying) return; state.paraIdx++; speakLine(); };
+        window.speechSynthesis.speak(u);
+      };
+      speakLine();
+    }
+
+    function stopAll(msg = '已暂停') {
+      state.isPlaying = false;
+      stopVoice(); stopBgm();
+      document.getElementById('btnPlay').textContent = '▶ 开始讲故事';
+      document.getElementById('playStatus').textContent = msg;
+    }
+
+    function togglePlay() {
+      if (state.isPlaying) { stopAll('已暂停'); }
+      else { state.isPlaying = true; document.getElementById('btnPlay').textContent = '⏸ 暂停讲故事'; startBgm(); playCurrent(); }
+    }
+    function prevPara() { state.paraIdx = Math.max(0, state.paraIdx - 1); renderReader(); if (state.isPlaying) playCurrent(); }
+    function nextPara() { state.paraIdx = Math.min(getParas().length - 1, state.paraIdx + 1); renderReader(); if (state.isPlaying) playCurrent(); }
+
+    function updateProsody() {
+      state.pitch = parseFloat(document.getElementById('pitchRange').value);
+      state.rate = parseFloat(document.getElementById('rateRange').value);
+      document.getElementById('pitchLabel').textContent = state.pitch.toFixed(2) + 'x';
+      document.getElementById('rateLabel').textContent = state.rate.toFixed(2) + 'x';
+      if (voiceAudio) voiceAudio.playbackRate = state.rate;
+    }
+
+    function setTimer(min) {
+      if (state.timerHandle) { clearInterval(state.timerHandle); state.timerHandle = null; }
+      state.timerMin = min;
+      renderBars();
+      const lbl = document.getElementById('timerLabel');
+      if (min === 0) { lbl.textContent = '不定时'; return; }
+      if (min === -1) { lbl.textContent = '播完本集自动关闭'; return; }
+      state.timerSec = min * 60;
+      const fmt = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+      lbl.textContent = '剩余 ' + fmt(state.timerSec);
+      state.timerHandle = setInterval(() => {
+        state.timerSec--;
+        if (state.timerSec <= 5 && state.timerSec > 0) {
+          const r = state.timerSec / 5;
+          if (bgmGain && audioCtx) bgmGain.gain.setTargetAtTime(state.bgmVol * 0.4 * r, audioCtx.currentTime, 0.2);
+          if (voiceAudio) voiceAudio.volume = Math.max(0.05, r);
+        }
+        if (state.timerSec <= 0) {
+          clearInterval(state.timerHandle); state.timerHandle = null;
+          lbl.textContent = '已晚安 🌙';
+          stopAll('定时淡出关闭 · 祝宝贝好梦 🌙');
+        } else {
+          lbl.textContent = '剩余 ' + fmt(state.timerSec);
+        }
+      }, 1000);
+    }
+
+    async function generateAIStory() {
+      const name = document.getElementById('childName').value.trim() || '小宝贝';
+      const hero = document.getElementById('heroSelect').value;
+      const theme = document.getElementById('themeSelect').value;
+      const wish = document.getElementById('wishInput').value.trim() || '找到一颗会唱摇篮曲的星星';
+      const btn = document.getElementById('btnGen');
+      btn.disabled = true; btn.textContent = `Gemini 正在为 ${name} 创作...`;
+      let title = `${name}与${hero}的星夜梦`, custom = null;
+      if (state.apiKey) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.textModel)}:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `请为${state.age}岁孩子（${name}）写一个温馨助眠睡前故事，主角：${name}和${hero}，主题：${theme}，彩蛋：${wish}。严格返回JSON：{"title":"标题","paragraphs":["段1","段2","段3","段4","段5","段6"]}` }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.85 }
+            })
+          });
+          if (res.ok) {
+            const p = JSON.parse((await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+            if (Array.isArray(p.paragraphs) && p.paragraphs.length >= 3) { title = p.title || title; custom = p.paragraphs; }
+          }
+        } catch {}
+      }
+      if (!custom) {
+        custom = [
+          `夜色软软的，今晚的主角是${name}和好朋友——${hero}。`,
+          `它们乘着一朵暖烘烘的小云彩出发，心里藏着愿望：${wish}。`,
+          `晚风轻轻吹过，悄悄告诉它们关于“${theme}”的温暖秘密。`,
+          `${hero}微笑着说：黑夜并不可怕，它只是宇宙拉上的温柔窗帘。`,
+          `${name}打了个甜甜的哈欠，和${hero}道了声晚安，在温暖被窝里睡着啦。`
+        ];
+      }
+      state.story = { id: 'ai-'+Date.now(), title, sub: `${state.apiKey?'Gemini 实时创作':'本地示例'} · ${state.age}岁版`, emoji: '✨', color: '#7c3aed', custom };
+      state.paraIdx = 0;
+      btn.disabled = false; btn.textContent = '✨ 用 Gemini 即刻创作并朗读';
+      updateStoryUI();
+      state.isPlaying = true; document.getElementById('btnPlay').textContent = '⏸ 暂停讲故事';
+      startBgm(); playCurrent();
+    }
+
+    function setCategory(c) {
+      state.cat = c;
+      ['fairy','bio','ai'].forEach(k => document.getElementById('tab-'+k).classList.toggle('btn-active', k===c));
+      document.getElementById('storyList').classList.toggle('hidden', c==='ai');
+      document.getElementById('aiPanel').classList.toggle('hidden', c!=='ai');
+      renderStories();
+    }
+
+    function renderStories() {
+      document.getElementById('storyList').innerHTML = STORIES.filter(s => s.cat === state.cat).map(s => `
+        <button class="story-item ${s.id===state.story.id?'btn-active':''}" onclick="pickStory('${s.id}')">
+          <div class="story-icon" style="background:${s.color}">${s.emoji}</div>
+          <div><div style="font-weight:700;font-size:14px">${s.title}</div><div class="muted" style="margin-top:3px">${s.sub}</div></div>
+        </button>`).join('');
+    }
+    function pickStory(id) {
+      state.story = STORIES.find(s => s.id === id) || STORIES[0];
+      state.paraIdx = 0; updateStoryUI(); renderStories();
+      if (state.isPlaying) playCurrent();
+    }
+    function updateStoryUI() {
+      document.getElementById('coverBox').textContent = state.story.emoji;
+      document.getElementById('coverBox').style.background = state.story.color;
+      document.getElementById('storyTitle').textContent = state.story.title;
+      document.getElementById('storySub').textContent = state.story.sub;
+      renderReader();
+    }
+    function renderReader() {
+      const paras = getParas();
+      document.getElementById('reader').innerHTML = paras.map((t, i) =>
+        `<p class="para ${i===state.paraIdx?'active':''}" onclick="state.paraIdx=${i};renderReader();if(state.isPlaying)playCurrent()">${t}</p>`).join('');
+    }
+    function renderBars() {
+      document.getElementById('ageBar').innerHTML = AGE_GROUPS.map(a =>
+        `<button class="btn ${a.id===state.age?'btn-active':''}" onclick="state.age='${a.id}';state.paraIdx=0;document.getElementById('ageHint').textContent='${a.hint}';renderBars();renderReader();if(state.isPlaying)playCurrent()">${a.label}</button>`).join('');
+      document.getElementById('voiceGrid').innerHTML = VOICES.map(v =>
+        `<button class="voice-btn ${v.id===state.voiceId?'btn-active':''}" onclick="pickVoice('${v.id}')"><div class="vname">${v.emoji} ${v.name}</div><div class="vdesc">${v.desc}</div></button>`).join('');
+      document.getElementById('bgmBar').innerHTML = BGMS.map(b =>
+        `<button class="btn ${b.id===state.bgm?'btn-active':''}" onclick="state.bgm='${b.id}';renderBars();if(state.isPlaying)startBgm()">${b.label}</button>`).join('');
+      document.getElementById('timerBar').innerHTML = TIMERS.map(t =>
+        `<button class="btn ${t.min===state.timerMin?'btn-active':''}" onclick="setTimer(${t.min})">${t.label}</button>`).join('');
+    }
+    function pickVoice(id) {
+      const v = VOICES.find(x => x.id === id); if (!v) return;
+      state.voiceId = id; state.pitch = v.pitch; state.rate = v.rate;
+      document.getElementById('pitchRange').value = v.pitch;
+      document.getElementById('rateRange').value = v.rate;
+      updateProsody(); renderBars();
+      if (state.isPlaying) playCurrent();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (state.apiKey) document.getElementById('apiKeyInput').value = state.apiKey;
+      document.getElementById('modelTag').textContent = state.textModel;
+      setProvider(state.provider);
+      renderBars(); renderStories(); updateStoryUI(); updateProsody();
+      if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+    });
+  </script>
+</body>
+</html>
